@@ -52,7 +52,7 @@ export const projectsData = [
         description: "Full-stack booking platform with admin dashboard, live status tracking (Pending, Confirmed, Delivered), and customer records.",
         tech: ["React", "Node.js", "Express", "MongoDB", "Tailwind CSS"],
         liveUrl: "#",
-        githubUrl: "#",
+        githubUrl: "https://github.com/Shobhana-damor",
         gradient: "from-purple-600/30 to-indigo-600/30",
     },
     {
@@ -61,7 +61,7 @@ export const projectsData = [
         description: "Complete shopping app with product search, category filters, dynamic cart, JWT login/signup, and checkout flow.",
         tech: ["MongoDB", "Express", "React", "Node.js", "Redux"],
         liveUrl: "#",
-        githubUrl: "#",
+        githubUrl: "https://github.com/Shobhana-damor",
         gradient: "from-blue-600/30 to-cyan-600/30",
     },
     {
@@ -70,7 +70,7 @@ export const projectsData = [
         description: "Role-based task tracker with priority tags, status boards, and clean productivity overview.",
         tech: ["MERN Stack", "Tailwind CSS", "JWT", "REST API"],
         liveUrl: "#",
-        githubUrl: "#",
+        githubUrl: "https://github.com/Shobhana-damor",
         gradient: "from-fuchsia-600/30 to-purple-600/30",
     },
 ];
@@ -92,7 +92,7 @@ export const experienceData = [
     },
     {
         id: 3,
-        role: "Bachelor of Computer Applications (BCA)",
+        role: "Bachelor of Engineering (BE)",
         organization: "University Name • Graduated",
         description: "Studied core computer science, data structures, web development, and database management systems.",
         type: "edu",

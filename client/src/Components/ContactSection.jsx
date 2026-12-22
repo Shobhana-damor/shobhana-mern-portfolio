@@ -14,7 +14,7 @@ export default function ContactSection() {
     setStatus({ loading: true, text: "", error: false });
 
     try {
-        const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+        const API_URL = import.meta.env.VITE_API_URL || "https://shobhana-mern-portfolio.onrender.com";
       await axios.post(`${API_URL}/api/contact`, formData);
       setStatus({ loading: false, text: "Message saved! I will get back to you soon.", error: false });
       setFormData({ name: "", email: "", message: "" });
@@ -51,7 +51,9 @@ export default function ContactSection() {
             </div>
             <div className="flex items-center gap-3">
               <FaLinkedin className="w-4 h-4 text-purple-400" />
-              <span>https://linkedin.com</span>
+              <span><a href="https://www.linkedin.com/in/shobhana-damor-611635229/" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">
+                https://linkedin.com
+              </a></span>
             </div>
             <div className="flex items-center gap-3">
               <FaGithub className="w-4 h-4 text-purple-400" />
