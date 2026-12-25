@@ -1,5 +1,5 @@
 import profilePic from "../assets/profilePic.png";
-import Resume from "../assets/resume.pdf";
+import Resume from "../assets/Resume.pdf";
 
 export const personalInfo = {
     name: "Shobhana Damor",

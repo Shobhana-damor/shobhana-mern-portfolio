@@ -19,7 +19,7 @@ export default function Navbar() {
             <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
                 {/* Logo */}
                 <a href="#home" className="flex items-center gap-2 font-bold text-lg text-white">
-                    <img src={Logo} alt="Logo" className="w-20 h-20 rounded-full" />
+                    <img src={Logo} alt="Logo" className="w-15 h-15 rounded-full" />
                 </a>
 
                 {/* Desktop Menu */}
