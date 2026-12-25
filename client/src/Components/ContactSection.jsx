@@ -18,25 +18,24 @@ export default function ContactSection() {
       // 1. MongoDB Atlas mein save karein
       await axios.post(`${API_URL}/api/contact`, formData);
 
-      // 2. Seedha Web3Forms API se Gmail par email bhejein
-      const emailRes = await fetch("https://web3forms.com", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          access_key: "a67f4376-181f-403c-b529-49cf88b1dc50",
-          subject: `New Portfolio Message from ${formData.name}`,
-          from_name: formData.name,
-          email: formData.email,
-          message: formData.message,
-        }),
-      });
-
-      const emailData = await emailRes.json();
-      if (!emailData.success) {
-        console.error("Web3Forms error:", emailData);
+      // 2. Gmail par email bhejein (Web3Forms API)
+      try {
+        await fetch("https://web3forms.com", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            access_key: "a67f4376-181f-403c-b529-49cf88b1dc50",
+            subject: `New Portfolio Message from ${formData.name}`,
+            from_name: formData.name,
+            email: formData.email,
+            message: formData.message,
+          }),
+        });
+      } catch (emailErr) {
+        console.error("Email error:", emailErr);
       }
 
       setStatus({ loading: false, text: "Message sent & saved! I will get back to you soon.", error: false });
@@ -44,7 +43,7 @@ export default function ContactSection() {
     } catch (err) {
       setStatus({
         loading: false,
-        text: "Failed to send message. Please try again later.",
+        text: "Failed to save message. Please try again later.",
         error: true,
       });
     }
