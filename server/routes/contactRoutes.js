@@ -15,7 +15,7 @@ router.post("/", async (req, res) => {
 
     // 2. Gmail par notification bhejein (Web3Forms)
     if (process.env.WEB3FORMS_KEY) {
-      await fetch("https://web3forms.com", {
+      const response = await fetch("https://web3forms.com", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -29,6 +29,8 @@ router.post("/", async (req, res) => {
           message: message,
         }),
       });
+      const result = await response.json();
+      console.log("Web3Forms response:", result);
     }
 
     return res.status(201).json({ success: true, data: saved });
