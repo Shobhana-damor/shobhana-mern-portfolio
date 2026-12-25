@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Code2, Menu, X } from "lucide-react";
-import { personalInfo } from "../data/portfolioData";
 import Logo from "../assets/sdLogo.png";
 export default function Navbar() {
     const [isOpen, setIsOpen] = useState(false);

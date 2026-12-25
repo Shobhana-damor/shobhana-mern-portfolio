@@ -2,6 +2,7 @@ import React from "react";
 import { Download } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import { personalInfo } from "../data/portfolioData";
+import profileImg from "../assets/Profile.jpg";
 
 
 export default function HeroSection() {
@@ -44,7 +45,7 @@ export default function HeroSection() {
   <div className="relative group">
     <div className="absolute -inset-1 rounded-full bg-linear-to-r from-purple-600 via-fuchsia-500 to-cyan-400 blur opacity-75 group-hover:opacity-100 transition duration-500" />
     <img
-      src={personalInfo.profileImg}
+      src={profileImg}
       alt={personalInfo.name}
       className="relative w-64 h-64 md:w-80 md:h-80 rounded-full object-cover border-4 border-[#0b0d1e] shadow-2xl"
     />

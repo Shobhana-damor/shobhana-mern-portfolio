@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from "react";
-import Navbar from "./Components/NAvbar";
+import Navbar from "./Components/Navbar";
 import HeroSection from "./Components/HeroSection";
 import RevealOnScroll from "./Components/RevealOnScroll";
 
