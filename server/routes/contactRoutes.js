@@ -43,9 +43,17 @@ router.post("/", async (req, res) => {
           }
         );
 
-        const result = await response.json();
+     const responseText = await response.text();
 
-        console.log("Web3Forms response:", result);
+console.log("Web3Forms status:", response.status);
+console.log("Web3Forms response:", responseText);
+
+try {
+  const result = JSON.parse(responseText);
+  console.log("Web3Forms result:", result);
+} catch (error) {
+  console.log("Web3Forms returned invalid JSON");
+}
 
       } catch (emailError) {
         console.error("Email notification failed:", emailError);
