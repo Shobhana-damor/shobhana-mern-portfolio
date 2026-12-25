@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Code2, Menu, X } from "lucide-react";
 import { personalInfo } from "../data/portfolioData";
-
+import Logo from "../assets/sdLogo.png";
 export default function Navbar() {
     const [isOpen, setIsOpen] = useState(false);
 
@@ -20,7 +20,7 @@ export default function Navbar() {
             <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
                 {/* Logo */}
                 <a href="#home" className="flex items-center gap-2 font-bold text-lg text-white">
-                    <span className="bg-linear-to-r text-lg from-purple-400 via-fuchsia-400 to-cyan-400 bg-clip-text text-transparent">{personalInfo.name}</span>
+                    <img src={Logo} alt="Logo" className="w-20 h-20 rounded-full" />
                 </a>
 
                 {/* Desktop Menu */}
