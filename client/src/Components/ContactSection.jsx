@@ -4,7 +4,6 @@ import { Mail, MapPin, Send } from "lucide-react";
 import { FaLinkedin, FaGithub } from "react-icons/fa";
 import { personalInfo } from "../data/portfolioData";
 
-
 export default function ContactSection() {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [status, setStatus] = useState({ loading: false, text: "", error: false });
@@ -14,14 +13,26 @@ export default function ContactSection() {
     setStatus({ loading: true, text: "", error: false });
 
     try {
-        const API_URL = import.meta.env.VITE_API_URL || "https://shobhana-mern-portfolio.onrender.com";
+      const API_URL = import.meta.env.VITE_API_URL || "https://shobhana-mern-portfolio.onrender.com";
+
+      // 1. MongoDB Atlas mein save karein
       await axios.post(`${API_URL}/api/contact`, formData);
-      setStatus({ loading: false, text: "Message saved! I will get back to you soon.", error: false });
+
+      // 2. Seedha browser se Gmail par email bhejein (Web3Forms)
+      await axios.post("https://web3forms.com", {
+        access_key: "YOUR_WEB3FORMS_ACCESS_KEY",
+        subject: `New Portfolio Message from ${formData.name}`,
+        from_name: formData.name,
+        email: formData.email,
+        message: formData.message,
+      });
+
+      setStatus({ loading: false, text: "Message sent & saved! I will get back to you soon.", error: false });
       setFormData({ name: "", email: "", message: "" });
     } catch (err) {
       setStatus({
         loading: false,
-        text: "Server offline? Message logged locally (start backend to save in MongoDB).",
+        text: "Failed to send message. Please try again later.",
         error: true,
       });
     }
@@ -51,15 +62,19 @@ export default function ContactSection() {
             </div>
             <div className="flex items-center gap-3">
               <FaLinkedin className="w-4 h-4 text-purple-400" />
-              <span><a href="https://www.linkedin.com/in/shobhana-damor-611635229/" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">
-                https://linkedin.com
-              </a></span>
+              <span>
+                <a href="https://www.linkedin.com/in/shobhana-damor-611635229/" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">
+                  https://linkedin.com
+                </a>
+              </span>
             </div>
             <div className="flex items-center gap-3">
               <FaGithub className="w-4 h-4 text-purple-400" />
-              <span><a href="https://github.com/Shobhana-damor" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">
-                https://github.com/Shobhana-damor
-              </a></span>
+              <span>
+                <a href="https://github.com/Shobhana-damor" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">
+                  https://github.com/Shobhana-damor
+                </a>
+              </span>
             </div>
           </div>
         </div>
