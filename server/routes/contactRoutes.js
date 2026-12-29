@@ -8,41 +8,26 @@ router.post("/", async (req, res) => {
     try {
         const { name, email, message } = req.body;
 
-        // Validate fields
-        if (
-            !name?.trim() ||
-            !email?.trim() ||
-            !message?.trim()
-        ) {
+        if (!name?.trim() || !email?.trim() || !message?.trim()) {
             return res.status(400).json({
                 success: false,
-                error: "Please fill all fields.",
+                error: "All fields are required.",
             });
         }
 
-        // Validate email
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-        if (!emailRegex.test(email.trim())) {
-            return res.status(400).json({
-                success: false,
-                error: "Please enter a valid email address.",
-            });
-        }
-
-        // Save in MongoDB
-        const savedMessage = await Message.create({
+        // 1. Save message in MongoDB
+        const saved = await Message.create({
             name: name.trim(),
-            email: email.trim().toLowerCase(),
+            email: email.trim(),
             message: message.trim(),
         });
 
-        console.log("Contact message saved:", savedMessage._id);
-
-        // Send email using Web3Forms
+        // 2. Send email through Web3Forms
         let emailSent = false;
 
-        if (process.env.WEB3FORMS_KEY) {
+        if (!process.env.WEB3FORMS_KEY) {
+            console.error("WEB3FORMS_KEY is missing in Render.");
+        } else {
             try {
                 const response = await fetch(
                     "https://api.web3forms.com/submit",
@@ -55,44 +40,52 @@ router.post("/", async (req, res) => {
                         body: JSON.stringify({
                             access_key: process.env.WEB3FORMS_KEY,
                             subject: `New Portfolio Message from ${name}`,
-                            from_name: name.trim(),
-                            email: email.trim(),
-                            message: message.trim(),
+                            from_name: name,
+                            email: email,
+                            message: message,
                         }),
                     }
                 );
 
-                const result = await response.json();
+                // Read as text first, so HTML cannot crash JSON parsing
+                const responseText = await response.text();
 
-                emailSent = response.ok && result.success === true;
+                console.log("WEB3FORMS STATUS:", response.status);
+                console.log("WEB3FORMS RESPONSE:", responseText);
 
-                console.log("Web3Forms result:", result);
+                try {
+                    const result = JSON.parse(responseText);
 
+                    if (response.ok && result.success === true) {
+                        emailSent = true;
+                        console.log("EMAIL SENT SUCCESSFULLY");
+                    } else {
+                        console.error("WEB3FORMS FAILED:", result);
+                    }
+                } catch (parseError) {
+                    console.error(
+                        "WEB3FORMS RETURNED NON-JSON RESPONSE:",
+                        responseText.slice(0, 500)
+                    );
+                }
             } catch (emailError) {
-                console.error("Email sending failed:", emailError.message);
+                console.error("EMAIL REQUEST ERROR:", emailError.message);
             }
-        } else {
-            console.log("WEB3FORMS_KEY is missing.");
         }
 
-        // Always return success if MongoDB save succeeded
+        // 3. Return success even if email fails
         return res.status(201).json({
             success: true,
-            message: "Your message has been saved successfully!",
+            message: "Message saved successfully!",
             emailSent,
-            data: {
-                id: savedMessage._id,
-                name: savedMessage.name,
-                email: savedMessage.email,
-            },
         });
 
-    } catch (error) {
-        console.error("CONTACT API ERROR:", error);
+    } catch (err) {
+        console.error("CONTACT API ERROR:", err.stack || err.message);
 
         return res.status(500).json({
             success: false,
-            error: error.message || "Something went wrong.",
+            error: err.message || "Failed to save message.",
         });
     }
 });
