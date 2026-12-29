@@ -121,7 +121,13 @@ export default function ContactSection() {
 
                         <div className="flex items-center gap-3">
                             <Mail className="w-4 h-4 text-purple-400" />
-                            <span>{personalInfo.email}</span>
+
+                            <a
+                                href={`mailto:${personalInfo.email}`}
+                                className="text-slate-300 hover:text-purple-400 transition"
+                            >
+                                {personalInfo.email}
+                            </a>
                         </div>
 
                         <div className="flex items-center gap-3">
@@ -229,11 +235,10 @@ export default function ContactSection() {
                     {status.text && (
                         <p
                             role="status"
-                            className={`text-xs pt-1 ${
-                                status.error
+                            className={`text-xs pt-1 ${status.error
                                     ? "text-red-400"
                                     : "text-emerald-400"
-                            }`}
+                                }`}
                         >
                             {status.text}
                         </p>
