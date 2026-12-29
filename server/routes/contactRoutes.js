@@ -1,8 +1,17 @@
 
 import express from "express";
+import nodemailer from "nodemailer";
 import Message from "../models/message.js";
 
 const router = express.Router();
+
+const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+        user: process.env.GMAIL_USER,
+        pass: process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, ""),
+    },
+});
 
 router.post("/", async (req, res) => {
     try {
@@ -15,77 +24,61 @@ router.post("/", async (req, res) => {
             });
         }
 
-        // 1. Save message in MongoDB
-        const saved = await Message.create({
+        // Save message in MongoDB
+        const savedMessage = await Message.create({
             name: name.trim(),
             email: email.trim(),
             message: message.trim(),
         });
 
-        // 2. Send email through Web3Forms
+        console.log("Contact message saved:", savedMessage._id);
+
+        // Send email using Gmail
         let emailSent = false;
 
-        if (!process.env.WEB3FORMS_KEY) {
-            console.error("WEB3FORMS_KEY is missing in Render.");
-        } else {
-            try {
-                const response = await fetch(
-                    "https://api.web3forms.com/submit",
-                    {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            Accept: "application/json",
-                        },
-                        body: JSON.stringify({
-                            access_key: process.env.WEB3FORMS_KEY,
-                            subject: `New Portfolio Message from ${name}`,
-                            from_name: name,
-                            email: email,
-                            message: message,
-                        }),
-                    }
-                );
+        try {
+            await transporter.sendMail({
+                from: `"Portfolio Contact" <${process.env.GMAIL_USER}>`,
+                to: process.env.CONTACT_RECEIVER_EMAIL,
+                replyTo: email.trim(),
+                subject: `New Portfolio Message from ${name}`,
+                text: `
+Name: ${name}
+Email: ${email}
 
-                // Read as text first, so HTML cannot crash JSON parsing
-                const responseText = await response.text();
+Message:
+${message}
+                `,
+                html: `
+                    <h2>New Portfolio Contact Message</h2>
+                    <p><b>Name:</b> ${name}</p>
+                    <p><b>Email:</b> ${email}</p>
+                    <p><b>Message:</b></p>
+                    <p>${message.replace(/\n/g, "<br>")}</p>
+                `,
+            });
 
-                console.log("WEB3FORMS STATUS:", response.status);
-                console.log("WEB3FORMS RESPONSE:", responseText);
+            emailSent = true;
+            console.log("EMAIL SENT SUCCESSFULLY");
 
-                try {
-                    const result = JSON.parse(responseText);
-
-                    if (response.ok && result.success === true) {
-                        emailSent = true;
-                        console.log("EMAIL SENT SUCCESSFULLY");
-                    } else {
-                        console.error("WEB3FORMS FAILED:", result);
-                    }
-                } catch (parseError) {
-                    console.error(
-                        "WEB3FORMS RETURNED NON-JSON RESPONSE:",
-                        responseText.slice(0, 500)
-                    );
-                }
-            } catch (emailError) {
-                console.error("EMAIL REQUEST ERROR:", emailError.message);
-            }
+        } catch (emailError) {
+            console.error("GMAIL ERROR:", emailError.message);
         }
 
-        // 3. Return success even if email fails
         return res.status(201).json({
             success: true,
-            message: "Message saved successfully!",
             emailSent,
+            message: emailSent
+                ? "Message saved and email sent successfully!"
+                : "Message saved, but email could not be sent.",
         });
 
-    } catch (err) {
-        console.error("CONTACT API ERROR:", err.stack || err.message);
+    } catch (error) {
+        console.error("CONTACT API ERROR:", error);
 
         return res.status(500).json({
             success: false,
-            error: err.message || "Failed to save message.",
+            error: error.message || "Failed to save message.",
         });
     }
 });
